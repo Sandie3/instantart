@@ -1,0 +1,79 @@
+services:
+  nginx:
+    volumes: 
+      - "./:/var/www/html"
+      - "./.warden/nginx/application.conf:/etc/nginx/conf.d/default.conf"
+      - "./.warden/nginx/default.d:/etc/nginx/default.d"
+    environment:
+      NGINX_PUBLIC: /public
+      NGINX_TEMPLATE: application.conf
+    depends_on:
+      - php-fpm
+  php-fpm:
+    hostname: "${WARDEN_ENV_NAME}-php-fpm"
+    build:
+      context: ./.warden/.docker/
+      args:
+        PHP_VERSION: "${PHP_VERSION:-8.2}"
+    environment:
+      - TRAEFIK_DOMAIN
+      - TRAEFIK_SUBDOMAIN
+      - COMPOSER_MEMORY_LIMIT=-1
+    volumes: ["./:/var/www/html"]
+    extra_hosts:
+      - ${TRAEFIK_DOMAIN}:${TRAEFIK_ADDRESS:-0.0.0.0}
+      - ${TRAEFIK_SUBDOMAIN:-app}.${TRAEFIK_DOMAIN}:${TRAEFIK_ADDRESS:-0.0.0.0}
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.${WARDEN_ENV_NAME}-vite.tls=true
+      - traefik.http.routers.${WARDEN_ENV_NAME}-vite.priority=3
+      - traefik.http.routers.${WARDEN_ENV_NAME}-vite.rule=Host(`${TRAEFIK_DOMAIN}`)
+      - traefik.http.routers.${WARDEN_ENV_NAME}-vite.service=${WARDEN_ENV_NAME}-vite
+      - traefik.http.services.${WARDEN_ENV_NAME}-vite.loadbalancer.server.port=5173
+      - traefik.docker.network=${WARDEN_ENV_NAME}_default
+  vite:
+    image: node:alpine
+    container_name: "${WARDEN_ENV_NAME}-vite"
+    volumes:
+      - "./:/var/www/html"
+    ports:
+      - "${VITE_PORT:-5173}:${VITE_PORT:-5173}"
+    working_dir: /var/www/html
+    command: sh -c "npm install && npx vite build --watch"
+  php-debug:
+    hostname: "${WARDEN_ENV_NAME}-php-debug"
+    build:
+      context: ./.warden/.docker/debug/
+      args:
+        PHP_VERSION: "${PHP_VERSION:-8.2}"
+    environment:
+      - TRAEFIK_DOMAIN
+      - TRAEFIK_SUBDOMAIN
+      - SSH_AUTH_SOCK=${SSH_AUTH_SOCK_PATH_ENV:-/tmp/ssh-auth.sock}
+      - NODE_VERSION=${NODE_VERSION:-10}
+      - COMPOSER_VERSION=${COMPOSER_VERSION:-1}
+      - COMPOSER_MEMORY_LIMIT=-1
+      - PHP_IDE_CONFIG=serverName=${WARDEN_ENV_NAME}-docker
+      - HISTFILE=/bash_history/.bash_history
+      - CHOWN_DIR_LIST=${CHOWN_DIR_LIST:-}
+    volumes: ["./:/var/www/html"]
+    extra_hosts:
+      - ${TRAEFIK_DOMAIN}:${TRAEFIK_ADDRESS:-0.0.0.0}
+      - ${TRAEFIK_SUBDOMAIN:-app}.${TRAEFIK_DOMAIN}:${TRAEFIK_ADDRESS:-0.0.0.0}
+    depends_on:
+      - php-fpm
+  db:
+    image: mariadb
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: laravel
+      MARIADB_DATABASE: ${DB_DATABASE:-laravel}
+      MARIADB_USER: ${DB_USERNAME:-laravel}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-laravel}
+    ports:
+      - ${DB_PORT:-3306}:3306
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8080:8080
