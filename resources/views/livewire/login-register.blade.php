@@ -49,15 +49,15 @@
 				<form method="POST" action="{{ route('register') }}">
 					@csrf
 
-					<livewire:input label="Name" type="text" placeholder="" name="name" :value="old('name')" required />
+					<livewire:input label="Name" type="text" placeholder="Full name" name="name" :value="old('name')" required />
 
-					<livewire:input label="Username" type="text" placeholder="" name="username" :value="old('username')" required class="mb-2"/>
+					<livewire:input label="Username" type="text" placeholder="Username" name="username" :value="old('username')" required class="mb-2"/>
 
-					<livewire:input label="Email" type="email" placeholder="" name="email" :value="old('email')" required class="mb-2"/>
+					<livewire:input label="Email" type="email" placeholder="email@example.com" name="email" :value="old('email')" required class="mb-2"/>
 
-					<livewire:input label="Password" type="password" placeholder="" name="password" required class="mb-2"/>
+					<livewire:input label="Password" type="password" placeholder="••••••••" name="password" required class="mb-2"/>
 
-					<livewire:input label="Confirm Password" type="password" placeholder="" name="password_confirmation" required class="mb-2"/>
+					<livewire:input label="Confirm Password" type="password" placeholder="••••••••" name="password_confirmation" required class="mb-2"/>
 
 					<div class="flex w-full mt-4">
 						<button class="btn btn-primary w-full">Register</button>
