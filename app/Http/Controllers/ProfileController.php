@@ -13,9 +13,9 @@ use App\Models\User;
 
 class ProfileController extends Controller
 {
-	public function viewProfile(Request $request): View
+	public function viewProfile(Request $request, $userId): View
 	{
-		$user = User::with('posts')->find($request->user()->id);
+		$user = User::with('posts')->find($userId);
 
 
 		$user->total_followers = $this->formatNumber($user->followers_count);

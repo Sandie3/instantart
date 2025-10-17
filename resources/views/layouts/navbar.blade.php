@@ -32,11 +32,11 @@
 
 				<ul tabindex="-1" class="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow">
 					<li>
-						<a href="{{ route('profile.viewProfile') }}" class="justify-between">
+						<a href="{{ route('profile.viewProfile', Auth::user()->id) }}" class="justify-between">
 							Profile
 						</a>
 					</li>
-					<li><a href="{{ route('profile.edit') }}">Settings</a></li>
+					<li><a href="{{ route('profile.edit', Auth::user()->id) }}">Settings</a></li>
 					<li>
 
 						<form method="POST" action="{{ route('logout') }}">

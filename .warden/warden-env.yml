@@ -15,6 +15,8 @@ services:
       context: ./.warden/.docker/
       args:
         PHP_VERSION: "${PHP_VERSION:-8.2}"
+    ports:
+      - "9003:9003"
     environment:
       - TRAEFIK_DOMAIN
       - TRAEFIK_SUBDOMAIN
@@ -29,7 +31,7 @@ services:
       - traefik.http.routers.${WARDEN_ENV_NAME}-vite.priority=3
       - traefik.http.routers.${WARDEN_ENV_NAME}-vite.rule=Host(`${TRAEFIK_DOMAIN}`)
       - traefik.http.routers.${WARDEN_ENV_NAME}-vite.service=${WARDEN_ENV_NAME}-vite
-      - traefik.http.services.${WARDEN_ENV_NAME}-vite.loadbalancer.server.port=5173
+      - traefik.http.services.${WARDEN_ENV_NAME}-vite.loadbalancer.server.port=${VITE_PORT:-5173}
       - traefik.docker.network=${WARDEN_ENV_NAME}_default
   vite:
     image: node:alpine

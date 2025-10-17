@@ -20,11 +20,16 @@ Route::get('/dashboard', function () {
 	return redirect('/');
 })->name('dashboard');
 
+// Route::get('/pulse', function () {
+// 		return view('vendor.pulse.dashboard');
+// });
+
 Route::middleware('auth')->group(function () {
-	Route::get('/profile', [ProfileController::class, 'viewProfile'])->name('profile.viewProfile');
-	Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-	Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-	Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+	// Profile Routes
+	Route::get('/user/{userId}', [ProfileController::class, 'viewProfile'])->name('profile.viewProfile');
+	Route::get('/user/{userId}/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+	Route::patch('/user/{userId}', [ProfileController::class, 'update'])->name('profile.update');
+	Route::delete('/user/{userId}', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
 	Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 

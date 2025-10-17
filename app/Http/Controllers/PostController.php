@@ -44,7 +44,7 @@ class PostController extends Controller
 	
 	public function getUserPosts(Request $request)
 	{
-		$posts = Posts::where('user_id', $request->user()->id)->get();
+		$posts = Posts::where('user_id', $request->user()->id)->orderByDesc('created_at')->get();
 		return response()->json(['posts' => $posts], 200);
 	}
 
