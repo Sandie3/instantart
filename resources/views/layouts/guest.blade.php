@@ -33,15 +33,15 @@
 
 				<div class="flex gap-8 justify-center md:justify-start mt-8">
 					<div>
-						<div class="text-3xl mb-1 text-primary">NUMBER</div>
+						<div class="text-3xl mb-1 text-primary">{{ $userCount }}</div>
 						<p class="text-neutral/50">Artists</p>
 					</div>
 					<div>
-						<div class="text-3xl mb-1 text-secondary">NUMBER</div>
+						<div class="text-3xl mb-1 text-secondary">{{ $postCount }}</div>
 						<p class="text-neutral/50">Artworks</p>
 					</div>
 					<div>
-						<div class="text-3xl mb-1 text-error">NUMBER</div>
+						<div class="text-3xl mb-1 text-error">{{ $earningsCount }}</div>
 						<p class="text-neutral/50">Earned</p>
 					</div>
 				</div>

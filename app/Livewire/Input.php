@@ -11,12 +11,12 @@ class Input extends Component
 	public $type = 'text';
 	public $placeholder;
 	public $model;
-	public $value = '';
+	public $value;
 	public $name;
 	public bool $floating = false;
 	public bool $required = false;
 
-	public function mount($class = '', $label = null, $type = 'text', $placeholder = null, $model = 'value', $name = null, $floating = false, $required = false)
+	public function mount($class = '', $label = null, $type = 'text', $placeholder = null, $model = 'value', $name = null, $floating = false, $required = false, $value = null)
 	{
 		$this->class = $class;
 		$this->label = $label;
@@ -26,6 +26,7 @@ class Input extends Component
 		$this->name = $name;
 		$this->floating = $floating;
 		$this->required = $required;
+		$this->value = $value;
 	}
 
 	public function render()

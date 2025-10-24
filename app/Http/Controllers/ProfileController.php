@@ -10,14 +10,15 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 use App\Models\User;
+use App\Models\RelationLiked;
+use App\Models\RelationShared;
+use App\Models\Posts;
 
 class ProfileController extends Controller
 {
 	public function viewProfile(Request $request, $userId): View
 	{
 		$user = User::with('posts')->find($userId);
-
-
 		$user->total_followers = $this->formatNumber($user->followers_count);
 		$user->total_following = $this->formatNumber($user->following_count);
 		$user->total_posts = $this->formatNumber($user->posts_count);
@@ -26,12 +27,18 @@ class ProfileController extends Controller
 		$user->total_shares = $this->formatNumber($user->shares_received);
 		$user->total_views = $this->formatNumber($user->profile_views);
 
+		$liked = RelationLiked::where('liker_id', $user->id)->get();
+		$likedPostIds = $liked->pluck('post_id')->toArray();
 
+		$user->liked = Posts::whereIn('id', $likedPostIds)->get();
 
-		Log::info('User Profile Data:', [$user]);
+		$shared = RelationShared::where('sharer_id', $user->id)->get();
+		$sharedPostIds = $shared->pluck('post_id')->toArray();
+
+		$user->shared = Posts::whereIn('id', $sharedPostIds)->get();
 
 		return view('profile.viewProfile', [
-			'user' => $user,
+			'user' => $user
 		]);
 	}
 
@@ -49,10 +56,12 @@ class ProfileController extends Controller
 	/**
 	 * Display the user's profile form.
 	 */
-	public function edit(Request $request): View
+	public function edit(Request $request, $userId): View
 	{
+		$user = User::find($userId);
+
 		return view('profile.edit', [
-			'user' => $request->user(),
+			'user' => $user,
 		]);
 	}
 
@@ -69,7 +78,7 @@ class ProfileController extends Controller
 
 		$request->user()->save();
 
-		return Redirect::route('profile.edit')->with('status', 'profile-updated');
+		return Redirect::route('profile.edit', $request->user()->id)->with('status', 'profile-updated');
 	}
 
 	/**

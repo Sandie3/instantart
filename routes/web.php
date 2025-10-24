@@ -5,17 +5,19 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\GuestController;
+use App\Http\Controllers\DashboardController;
 
 Route::get('/', function () {
 	if (Auth::check()) {
-		return view('dashboard');
+		return app(DashboardController::class)->index();
 	}
-	return view('layouts.guest');
+	return app(GuestController::class)->index();
 })->name('home');
 
 Route::get('/dashboard', function () {
 	if (Auth::check()) {
-		return view('dashboard');
+		return app(DashboardController::class)->index();
 	}
 	return redirect('/');
 })->name('dashboard');

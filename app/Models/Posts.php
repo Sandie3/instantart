@@ -21,4 +21,9 @@ class Posts extends Model
 		'user_subscription_level',
 		'content_warning',
 	];
+
+	public function user()
+	{
+		return $this->hasOne(User::class, 'id', 'user_id');
+	}
 }

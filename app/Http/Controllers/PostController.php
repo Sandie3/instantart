@@ -23,8 +23,10 @@ class PostController extends Controller
 			'content_warning' => 'nullable|boolean',
 		]);
 
+		$user = User::find($request->user()->id);
+
 		$post = Posts::create([
-			'user_id' => $request->user()->id,
+			'user_id' => $user->id,
 			'b64image' => $request->b64image,
 			'description' => $request->description,
 			'tags' => $request->tags ?? null,
@@ -32,6 +34,9 @@ class PostController extends Controller
 			'user_subscription_level' => $request->user_subscription_level ?? null,
 			'content_warning' => $request->content_warning ?? 0,
 		]);
+
+		$user->posts_count += 1;
+		$user->save();
 
 		return response()->json(['message' => 'Post created successfully', 'post' => $post], 201);
 	}
